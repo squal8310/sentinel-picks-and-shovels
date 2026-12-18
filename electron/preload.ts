@@ -10,4 +10,6 @@ contextBridge.exposeInMainWorld("sentinel", {
   chat: (pregunta: string) => ipcRenderer.invoke("chat", pregunta),
   leerConfig: () => ipcRenderer.invoke("config:leer"),
   guardarConfig: (config: unknown) => ipcRenderer.invoke("config:guardar", config),
+  alRecibirReporte: (callback: (reporte: unknown) => void) =>
+    ipcRenderer.on("reporte-agente", (_evento, reporte) => callback(reporte)),
 });
