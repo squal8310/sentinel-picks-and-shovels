@@ -6,6 +6,7 @@
 
 import { app, BrowserWindow, ipcMain, Notification } from "electron";
 import { dirname, join } from "node:path";
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { turnoVigia } from "../src/agents/vigia.js";
 import { turnoAnalista } from "../src/agents/analista.js";
@@ -66,6 +67,32 @@ ipcMain.handle("config:leer", async () => cargarConfig());
 ipcMain.handle("config:guardar", async (_evento, config: Config) => {
   await guardarConfig(config);
   return true;
+});
+
+// Transcripción de voz: usa una llave local en config/llaves.local.json
+// (archivo fuera del repo, ver .gitignore). Sin llave, el chat se escribe
+// o se dicta con Win+H en Windows.
+ipcMain.handle("transcribir", async (_evento, audioBase64: string) => {
+  let llaves: { transcripcionApiKey?: string; transcripcionModelo?: string } = {};
+  try {
+    llaves = JSON.parse(await readFile(join(aqui, "..", "..", "config", "llaves.local.json"), "utf8"));
+  } catch { /* sin archivo de llaves */ }
+  if (!llaves.transcripcionApiKey) {
+    throw new Error("SIN_LLAVE");
+  }
+  const audio = Buffer.from(audioBase64, "base64");
+  const forma = new FormData();
+  forma.append("file", new Blob([audio], { type: "audio/webm" }), "voz.webm");
+  forma.append("model", llaves.transcripcionModelo ?? "whisper-1");
+  forma.append("language", "es");
+  const respuesta = await fetch("https://api.openai.com/v1/audio/transcriptions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${llaves.transcripcionApiKey}` },
+    body: forma,
+  });
+  if (!respuesta.ok) throw new Error(`Transcripción respondió ${respuesta.status}`);
+  const json = (await respuesta.json()) as { text?: string };
+  return json.text ?? "";
 });
 
 void app.whenReady().then(() => {
