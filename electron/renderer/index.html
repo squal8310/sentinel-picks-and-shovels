@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Sentinel Picks &amp; Shovels</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Georgia, serif; background:#0b0b0f; color:#f3e9cf; display:flex; height:100vh; }
+  /* Menú lateral */
+  nav { width:230px; background:#101018; border-right:1px solid #d4af37; padding:24px 16px; display:flex; flex-direction:column; gap:8px; }
+  nav h1 { font-size:20px; color:#d4af37; margin:0 0 4px; }
+  nav p.sub { margin:0 0 20px; color:#b8a97e; font-size:13px; }
+  nav button { background:transparent; color:#f3e9cf; border:1px solid #2a2a35; border-radius:8px;
+    padding:12px 14px; text-align:left; cursor:pointer; font-size:16px; font-family:inherit; }
+  nav button:hover { border-color:#d4af37; }
+  nav button.activo { background:#d4af37; color:#0b0b0f; font-weight:bold; }
+  nav .pie { margin-top:auto; color:#8a7d5c; font-size:12px; }
+  /* Contenido */
+  main { flex:1; padding:24px 32px; overflow-y:auto; }
+  .vista { display:none; }
+  .vista.activa { display:block; }
+  h2 { color:#d4af37; margin-top:0; }
+  .estado { color:#b8a97e; font-size:14px; }
+  table { width:100%; border-collapse:collapse; margin-top:16px; }
+  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid #2a2a35; }
+  th { color:#d4af37; }
+  .sube { color:#7dd87d; } .baja { color:#e07a7a; }
+  .tarjetas { display:flex; gap:14px; margin-top:18px; flex-wrap:wrap; }
+  .tarjeta { background:#15151d; border:1px solid #2a2a35; border-radius:10px; padding:14px 18px; min-width:180px; }
+  .tarjeta b { color:#d4af37; display:block; margin-bottom:6px; }
+  /* Chat */
+  #mensajes { display:flex; flex-direction:column; gap:10px; margin:16px 0; }
+  .msg { max-width:78%; padding:12px 16px; border-radius:14px; white-space:pre-wrap; line-height:1.45; }
+  .msg.yo { align-self:flex-end; background:#d4af37; color:#0b0b0f; }
+  .msg.agente { align-self:flex-start; background:#15151d; border:1px solid #2a2a35; }
+  .chat-caja { display:flex; gap:10px; }
+  .chat-caja input { flex:1; background:#15151d; border:1px solid #2a2a35; border-radius:10px;
+    color:#f3e9cf; padding:12px 14px; font-size:16px; font-family:inherit; }
+  .chat-caja button { background:#15151d; color:#d4af37; border:1px solid #d4af37; border-radius:10px;
+    padding:12px 18px; cursor:pointer; font-size:16px; }
+  .chat-caja button:hover { background:#d4af37; color:#0b0b0f; }
+  #btn-mic.grabando { background:#e07a7a; border-color:#e07a7a; color:#0b0b0f; }
+  /* Configuración */
+  .campo { margin:18px 0; }
+  .campo label { display:block; color:#d4af37; margin-bottom:8px; }
+  .campo input, .campo textarea { width:100%; background:#15151d; border:1px solid #2a2a35; border-radius:8px;
+    color:#f3e9cf; padding:10px 12px; font-family:inherit; font-size:15px; }
+  .campo small { color:#8a7d5c; }
+  button.guardar { background:#d4af37; color:#0b0b0f; border:none; border-radius:8px;
+    padding:12px 22px; font-size:16px; cursor:pointer; font-weight:bold; }
+  .proximamente { border:1px dashed #8a7d5c; border-radius:10px; padding:16px; margin-top:22px; color:#b8a97e; }
+  .proximamente b { color:#d4af37; }
+</style>
+</head>
+<body>
+<nav>
+  <h1>⛏️ Sentinel<br/>Picks &amp; Shovels</h1>
+  <p class="sub">Las palas y los picos de la fiebre de la IA</p>
+  <button data-vista="dashboard" class="activo">📊 Dashboard</button>
+  <button data-vista="chat">💬 Chat</button>
+  <button data-vista="config">⚙️ Configuración</button>
+  <div class="pie">Educativo · dinero ficticio<br/>Sin recomendaciones de compra o venta</div>
+</nav>
+
+<main>
+  <!-- DASHBOARD -->
+  <section id="vista-dashboard" class="vista activa">
+    <h2>Dashboard</h2>
+    <p class="estado" id="dash-estado">Cargando precios…</p>
+    <table>
+      <thead><tr><th>Empresa</th><th>Precio</th><th>Día</th><th>Semana</th><th>Cierre</th></tr></thead>
+      <tbody id="tabla"><tr><td colspan="5">Cargando…</td></tr></tbody>
+    </table>
+    <div class="tarjetas">
+      <div class="tarjeta"><b>👁️ Vigía</b><span id="tarjeta-vigia">—</span></div>
+      <div class="tarjeta"><b>🧪 Práctica</b><span id="tarjeta-practica">—</span></div>
+      <div class="tarjeta"><b>₿ Simulador BTC</b><span id="tarjeta-simulador">—</span></div>
+    </div>
+  </section>
+
+  <!-- CHAT -->
+  <section id="vista-chat" class="vista">
+    <h2>Chat con tus agentes</h2>
+    <p class="estado">Pregunta por voz con el micrófono o escribe: «¿cómo van las acciones?», «¿cómo va ASML?», «resumen de la semana».</p>
+    <div id="mensajes">
+      <div class="msg agente">¡Órale, padrino! Soy tu equipo Sentinel. Pregúntame cómo van las acciones.</div>
+    </div>
+    <div class="chat-caja">
+      <button id="btn-mic" title="Hablar">🎙️</button>
+      <input id="chat-input" type="text" placeholder="Escribe tu pregunta…" />
+      <button id="btn-enviar">Enviar</button>
+    </div>
+    <p class="estado" id="mic-estado"></p>
+  </section>
+
+  <!-- CONFIGURACIÓN -->
+  <section id="vista-config" class="vista">
+    <h2>Configuración</h2>
+    <div class="campo">
+      <label>Acciones e instrumentos a vigilar (una por línea: SÍMBOLO, Nombre)</label>
+      <textarea id="cfg-watchlist" rows="9"></textarea>
+      <small>Ejemplo: TSM, TSMC</small>
+    </div>
+    <div class="campo">
+      <label>Umbral de alerta del Vigía (%)</label>
+      <input id="cfg-umbral" type="number" step="0.5" min="0.5" />
+    </div>
+    <button class="guardar" id="btn-guardar">Guardar configuración</button>
+    <p class="estado" id="cfg-estado"></p>
+
+    <div class="proximamente">
+      <b>🔐 Seguridad — próximamente</b>
+      <p>PIN para abrir la app y bloqueo automático.</p>
+      <b>🏦 APIs de brokers — próximamente</b>
+      <p>Panel para conectar llaves de API de tus brokers, guardadas de forma
+      segura en tu sistema, nunca en el repo. Primero solo lectura.</p>
+    </div>
+  </section>
+</main>
+
+<script src="renderer.js"></script>
+</body>
+</html>

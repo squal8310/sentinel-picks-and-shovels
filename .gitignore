@@ -1,0 +1,4 @@
+node_modules/
+dist/
+data/bitacora.json
+.DS_Store

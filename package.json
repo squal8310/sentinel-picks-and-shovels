@@ -1,0 +1,28 @@
+{
+  "description": "Sentinel Picks & Shovels: agentes en Node.js + TypeScript que vigilan a los que venden las palas y los picos en la fiebre del oro de la IA. MCP + Electron. Educativo, dinero ficticio.",
+  "engines": {
+    "node": ">=18"
+  },
+  "name": "sentinel-picks-and-shovels",
+  "scripts": {
+    "build": "tsc && node scripts/copiar-html.mjs",
+    "vigia": "npm run build --silent && node dist/src/agents/vigia.js",
+    "analista": "npm run build --silent && node dist/src/agents/analista.js",
+    "simulador": "npm run build --silent && node dist/src/agents/simulador.js",
+    "orquestador": "npm run build --silent && node dist/src/orquestador.js",
+    "mcp": "npm run build --silent && node dist/src/mcp/servidor.js",
+    "app": "npm run build --silent && electron ."
+  },
+  "type": "module",
+  "version": "1.0.0",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "electron": "^45.8.2",
+    "typescript": "^7.1.2"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "main": "dist/electron/main.js"
+}

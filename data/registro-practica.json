@@ -1,0 +1,17 @@
+{
+  "capitalFicticioMXN": 50000,
+  "ideas": [
+    {
+      "estado": "en-curso",
+      "fecha": "2026-12-13",
+      "fechaRevision": "2027-01-08",
+      "id": 1,
+      "montoFicticioMXN": 10000,
+      "precioEntrada": 330.97,
+      "razon": "Probar si la caída semanal fue castigo del sector pese a ingresos creciendo. Hipótesis a prueba, no recomendación.",
+      "simbolo": "TSM",
+      "ultimoPrecio": 357.07000732421875,
+      "ultimoResultadoMXN": 789
+    }
+  ]
+}
