@@ -36,7 +36,8 @@ function crearVentana(): void {
     backgroundColor: "#0b0b0f",
     title: "Sentinel Picks & Shovels",
     webPreferences: {
-      preload: join(aqui, "preload.js"),
+      preload: join(aqui, "preload.mjs"),
+      sandbox: false,
       contextIsolation: true,
       nodeIntegration: false,
     },
