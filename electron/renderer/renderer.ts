@@ -25,6 +25,7 @@ declare global {
       analista: () => Promise<string>;
       simulador: () => Promise<string>;
       chat: (pregunta: string) => Promise<string>;
+      transcribir: (audioBase64: string) => Promise<string>;
       leerConfig: () => Promise<Config>;
       guardarConfig: (config: Config) => Promise<boolean>;
       alRecibirReporte: (callback: (reporte: { agente: string; texto: string; fecha: string }) => void) => void;
@@ -119,33 +120,48 @@ entrada.addEventListener("keydown", (e) => {
   if (e.key === "Enter") void enviarPregunta(entrada.value);
 });
 
-// Micrófono: voz a texto con Web Speech API (si el sistema lo permite).
+// Micrófono: graba con MediaRecorder y transcribe en el proceso principal.
+// Nota: el dictado Web Speech de Chrome NO funciona en Electron (necesita
+// llaves de Google), por eso grabamos el audio y lo transcribimos nosotros.
 const botonMic = $("btn-mic");
-botonMic.addEventListener("click", () => {
-  const Reconocimiento = window.SpeechRecognition ?? window.webkitSpeechRecognition;
-  if (!Reconocimiento) {
-    $("mic-estado").textContent =
-      "Este sistema no permite dictado por voz en Electron todavía; escribe tu pregunta. La voz completa llega con el chat de modelo de IA.";
+let grabadora: MediaRecorder | null = null;
+let pedazos: Blob[] = [];
+
+botonMic.addEventListener("click", async () => {
+  if (grabadora && grabadora.state === "recording") {
+    grabadora.stop();
     return;
   }
-  const reconocimiento = new Reconocimiento();
-  reconocimiento.lang = "es-MX";
-  reconocimiento.interimResults = false;
-  botonMic.classList.add("grabando");
-  $("mic-estado").textContent = "🎙️ Escuchando… habla ahora.";
-  reconocimiento.onresult = (evento: any) => {
-    const texto = evento.results[0][0].transcript as string;
-    void enviarPregunta(texto);
-  };
-  reconocimiento.onend = () => {
-    botonMic.classList.remove("grabando");
-    $("mic-estado").textContent = "";
-  };
-  reconocimiento.onerror = () => {
-    botonMic.classList.remove("grabando");
+  try {
+    const flujo = await navigator.mediaDevices.getUserMedia({ audio: true });
+    pedazos = [];
+    grabadora = new MediaRecorder(flujo);
+    grabadora.ondataavailable = (e) => pedazos.push(e.data);
+    grabadora.onstop = async () => {
+      flujo.getTracks().forEach((t) => t.stop());
+      botonMic.classList.remove("grabando");
+      $("mic-estado").textContent = "Transcribiendo…";
+      try {
+        const audio = new Blob(pedazos, { type: "audio/webm" });
+        const base64 = btoa(
+          String.fromCharCode(...new Uint8Array(await audio.arrayBuffer()))
+        );
+        const texto = await window.sentinel.transcribir(base64);
+        $("mic-estado").textContent = "";
+        if (texto.trim()) void enviarPregunta(texto);
+      } catch (error) {
+        const mensaje = (error as Error).message;
+        $("mic-estado").textContent = mensaje.includes("SIN_LLAVE")
+          ? "La voz necesita una llave de transcripción en Configuración. Mientras tanto: escribe tu pregunta o dicta con Win+H en Windows."
+          : `No se pudo transcribir: ${mensaje}`;
+      }
+    };
+    grabadora.start();
+    botonMic.classList.add("grabando");
+    $("mic-estado").textContent = "🎙️ Grabando… pulsa el micrófono otra vez para enviar.";
+  } catch {
     $("mic-estado").textContent = "No se pudo usar el micrófono; revisa los permisos del sistema.";
-  };
-  reconocimiento.start();
+  }
 });
 
 // ---------- Configuración ----------

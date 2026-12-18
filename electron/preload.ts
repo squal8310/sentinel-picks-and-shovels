@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld("sentinel", {
   analista: () => ipcRenderer.invoke("analista"),
   simulador: () => ipcRenderer.invoke("simulador"),
   chat: (pregunta: string) => ipcRenderer.invoke("chat", pregunta),
+  transcribir: (audioBase64: string) => ipcRenderer.invoke("transcribir", audioBase64),
   leerConfig: () => ipcRenderer.invoke("config:leer"),
   guardarConfig: (config: unknown) => ipcRenderer.invoke("config:guardar", config),
   alRecibirReporte: (callback: (reporte: unknown) => void) =>

@@ -2,3 +2,4 @@ node_modules/
 dist/
 data/bitacora.json
 .DS_Store
+config/llaves.local.json
