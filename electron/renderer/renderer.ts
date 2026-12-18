@@ -27,6 +27,7 @@ declare global {
       chat: (pregunta: string) => Promise<string>;
       leerConfig: () => Promise<Config>;
       guardarConfig: (config: Config) => Promise<boolean>;
+      alRecibirReporte: (callback: (reporte: { agente: string; texto: string; fecha: string }) => void) => void;
     };
     webkitSpeechRecognition?: new () => any;
     SpeechRecognition?: new () => any;
@@ -179,3 +180,29 @@ $("btn-guardar").addEventListener("click", () => {
 void cargarConfigEnPantalla();
 
 export {};
+
+
+// ---------- Reportes de agentes (orquestador dentro de la app) ----------
+let primerReporte = true;
+window.sentinel.alRecibirReporte((reporte) => {
+  const contenedor = $("reportes");
+  if (primerReporte) {
+    contenedor.innerHTML = "";
+    primerReporte = false;
+  }
+  const div = document.createElement("div");
+  div.className = "tarjeta";
+  div.style.marginBottom = "12px";
+  const hora = new Date(reporte.fecha).toLocaleTimeString("es-MX");
+  div.innerHTML = `<b>${reporte.agente} · ${hora}</b>`;
+  const pre = document.createElement("pre");
+  pre.style.whiteSpace = "pre-wrap";
+  pre.style.margin = "0";
+  pre.style.fontFamily = "inherit";
+  pre.textContent = reporte.texto;
+  div.appendChild(pre);
+  contenedor.prepend(div);
+});
+
+$("btn-vigia-ahora").addEventListener("click", () => void window.sentinel.vigia());
+$("btn-analista-ahora").addEventListener("click", () => void window.sentinel.analista());
