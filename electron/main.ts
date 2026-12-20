@@ -61,6 +61,10 @@ ipcMain.handle("analista", async () => {
   entregarReporte({ agente: "Analista", texto, fecha: new Date().toISOString() });
   return texto;
 });
+// Refresco del dashboard: solo lectura, sin reporte ni notificación.
+// Sin esto, cada refresco de 60 s mandaba una notificación y escribía
+// en la bitácora y el registro.
+ipcMain.handle("analista:lectura", async () => turnoAnalista({ soloLectura: true }));
 ipcMain.handle("simulador", async () => turnoSimulador());
 ipcMain.handle("chat", async (_evento, pregunta: string) => responderChat(pregunta));
 ipcMain.handle("config:leer", async () => cargarConfig());

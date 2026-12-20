@@ -5,7 +5,16 @@ import type { EmpresaWatchlist, Precios, ResultadoWatchlist } from "./tipos.js";
 
 const BASE = "https://query1.finance.yahoo.com/v8/finance/chart";
 
+// Caché corta: el dashboard refresca cada 60 s y dentro del mismo refresco
+// la watchlist, el Analista y la idea en curso piden los mismos símbolos.
+// 50 s evita repetir la petición sin servir precios viejos al siguiente ciclo.
+const CACHE_MS = 50_000;
+const cache = new Map<string, { cuando: number; precios: Precios }>();
+
 export async function obtenerPrecios(simbolo: string, rango = "1mo"): Promise<Precios> {
+  const clave = `${simbolo}|${rango}`;
+  const guardado = cache.get(clave);
+  if (guardado && Date.now() - guardado.cuando < CACHE_MS) return guardado.precios;
   const url = `${BASE}/${encodeURIComponent(simbolo)}?range=${rango}&interval=1d`;
   const respuesta = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } });
   if (!respuesta.ok) throw new Error(`Yahoo respondió ${respuesta.status} para ${simbolo}`);
@@ -25,7 +34,7 @@ export async function obtenerPrecios(simbolo: string, rango = "1mo"): Promise<Pr
   const anterior = dias[dias.length - 2];
   const haceUnaSemana = dias[Math.max(0, dias.length - 6)];
 
-  return {
+  const precios: Precios = {
     simbolo,
     precio: ultimo.cierre,
     fechaCierre: ultimo.fecha,
@@ -33,6 +42,8 @@ export async function obtenerPrecios(simbolo: string, rango = "1mo"): Promise<Pr
     cambioSemanaPorcentaje: ((ultimo.cierre - haceUnaSemana.cierre) / haceUnaSemana.cierre) * 100,
     historial: dias,
   };
+  cache.set(clave, { cuando: Date.now(), precios });
+  return precios;
 }
 
 export async function obtenerWatchlist(watchlist: EmpresaWatchlist[]): Promise<ResultadoWatchlist[]> {

@@ -6,7 +6,10 @@ import { cargarConfig } from "../lib/config.js";
 import { obtenerWatchlist, obtenerPrecios, fmtUSD, fmtPct } from "../lib/precios.js";
 import { leerRegistro, guardarRegistro, anotarBitacora } from "../lib/registro.js";
 
-export async function turnoAnalista(): Promise<string> {
+// soloLectura: para el refresco del dashboard (cada 60 s). Calcula el mismo
+// resumen pero NO guarda el registro ni anota en la bitácora; eso solo pasa
+// cuando el Analista corre de verdad (horario, botón o consola).
+export async function turnoAnalista(opciones?: { soloLectura?: boolean }): Promise<string> {
   const config = await cargarConfig();
   const resultados = await obtenerWatchlist(config.watchlist);
   const lineas: string[] = ["📊 Resumen semanal de la watchlist"];
@@ -40,8 +43,10 @@ export async function turnoAnalista(): Promise<string> {
     }
   }
 
-  await guardarRegistro(registro);
-  await anotarBitacora("Analista: resumen semanal generado.");
+  if (!opciones?.soloLectura) {
+    await guardarRegistro(registro);
+    await anotarBitacora("Analista: resumen semanal generado.");
+  }
   lineas.push("", "Educativo: las ideas se prueban en papel antes de arriesgar un peso real.");
   return lineas.join("\n");
 }
