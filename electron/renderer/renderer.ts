@@ -23,6 +23,7 @@ declare global {
       watchlist: () => Promise<ResultadoWatchlist[]>;
       vigia: () => Promise<string>;
       analista: () => Promise<string>;
+      analistaLectura: () => Promise<string>;
       simulador: () => Promise<string>;
       chat: (pregunta: string) => Promise<string>;
       transcribir: (audioBase64: string) => Promise<string>;
@@ -74,8 +75,10 @@ async function cargarDashboard(): Promise<void> {
     $("dash-estado").textContent = `No se pudieron cargar precios: ${(error as Error).message}`;
   }
 
+  // Solo lectura: el refresco no debe generar reporte, notificación
+  // ni escribir en bitácora/registro. El botón "Correr Analista ahora" sí.
   window.sentinel
-    .analista()
+    .analistaLectura()
     .then((texto) => {
       const idea = texto.split("\n").find((l) => l.includes("Idea #"));
       $("tarjeta-practica").textContent = idea ?? "Sin ideas en curso";

@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld("sentinel", {
   watchlist: () => ipcRenderer.invoke("watchlist"),
   vigia: () => ipcRenderer.invoke("vigia"),
   analista: () => ipcRenderer.invoke("analista"),
+  analistaLectura: () => ipcRenderer.invoke("analista:lectura"),
   simulador: () => ipcRenderer.invoke("simulador"),
   chat: (pregunta: string) => ipcRenderer.invoke("chat", pregunta),
   transcribir: (audioBase64: string) => ipcRenderer.invoke("transcribir", audioBase64),
